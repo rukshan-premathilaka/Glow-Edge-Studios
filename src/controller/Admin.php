@@ -29,7 +29,11 @@ class Admin extends Helper
         // Upload image
         $ImageName = $this->uploadImage($image);
 
-        return (new Portfolio())->add($title, $description, $ImageName, $_SESSION['user']['user_id']);
+        if ($ImageName['status'] !== 'success') {
+            return $this->jsonResponse('error', 'server error',);
+        }
+
+        return (new Portfolio())->add($title, $description, $ImageName['name'], $_SESSION['user']['user_id']);
     }
 
     public function updatePortfolioItem(): string
@@ -50,13 +54,90 @@ class Admin extends Helper
         // Upload image
         $ImageName = $this->uploadImage($image);
 
-        return (new Portfolio())->update($id, $title, $description, $ImageName);
+        if ($ImageName['status'] !== 'success') {
+            return $this->jsonResponse('error', 'server error',);
+        }
+
+        return (new Portfolio())->update($id, $title, $description,  $ImageName['name']);
     }
 
     public function deletePortfolioItem(): string
     {
         $id = $this->PostInput('portfolio_id');
         return (new Portfolio())->delete((int) $id);
+    }
+
+
+    public function addService(): string
+    {
+        $title = $this->PostInput('title');
+        $price = $this->PostInput('price');
+        $description = $this->PostInput('description');
+        $image = $this->PostInputFile('image');
+
+
+
+        // Validate input
+        if (!v::stringType()->notEmpty()->validate($title)) {
+            return $this->jsonResponse("error", "Title is required!", 422);
+        }
+        if (!v::stringType()->notEmpty()->validate($description)) {
+            return $this->jsonResponse("error", "Description is required!", 422);
+        }
+        if (!v::stringType()->notEmpty()->validate($price)) {
+            return $this->jsonResponse("error", "Price is required!", 422);
+        }
+
+        // Upload image
+        $ImageName = $this->uploadImage($image);
+
+        if ($ImageName['status'] !== 'success') {
+            return $this->jsonResponse('error', 'server error',);
+        }
+
+        return (new Service())->add($title, $price, $description, $ImageName['name']);
+    }
+
+    public function updateService(): string
+    {
+        $id = $this->PostInput('service_id');
+        $title = $this->PostInput('title');
+        $description = $this->PostInput('description');
+        $price = $this->PostInput('price');
+
+        $image = "";
+
+        $ImageName = ["name" => ""];
+
+        if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
+            $image = $this->PostInputFile('image');
+
+            // Upload image
+            $ImageName = $this->uploadImage($image);
+
+            if ($ImageName['status'] !== 'success') {
+                return $this->jsonResponse('error', 'server error', 500);
+            }
+        }
+
+
+        // Validate input
+        if (!v::stringType()->notEmpty()->validate($title)) {
+            return $this->jsonResponse("error", "Title is required!", 422);
+        }
+        if (!v::stringType()->notEmpty()->validate($description)) {
+            return $this->jsonResponse("error", "Description is required!", 422);
+        }
+
+
+
+        return (new Service())->update($id, $title, $description, $price, $ImageName['name']);
+    }
+
+    public function deleteService(): string
+    {
+        $id = $this->PostInput('service_id');
+        return (new Service())->delete((int) $id);
     }
 
 }

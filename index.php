@@ -10,6 +10,7 @@ use controller\Admin;
 use middleware\CsrfToken;
 use middleware\Auth;
 use Dotenv\Dotenv;
+use controller\Service;
 
 
 /* --- LOAD ENV --- */
@@ -41,6 +42,12 @@ $router->get('/', function () {
 });
 $router->get('/home', function () {
     require 'views/home.php';
+});
+$router->get('/services', function () {
+    require 'views/servicers.php';
+});
+$router->get('/portfolios', function () {
+    require 'views/portfolios.php';
 });
 
 /* --- USER ROUTE GROUP --- */
@@ -78,6 +85,8 @@ $router->group(['prefix' => 'user'], function (RouteCollector $r) {
         $r->get('/my_booking', function () {
             require 'views/user/my_booking.php';
         }); // give my booking page
+        $r->post('/booking/get', [Booking::class, 'get']);
+        $r->post('/booking/create', [Booking::class, 'create']);
     });
 });
 
@@ -104,6 +113,12 @@ $router->group(['prefix' => 'admin', 'before' => 'authAdmin'], callback: functio
     $r->get('/booking-details', function () {
         require 'views/admin/Booking-details.php';
     });
+    $r->get('/edit_service', function () {
+        require 'views/admin/edit-servicers.php';
+    });
+    $r->get('/edit_portfolio', function () {
+       require 'views/admin/edit-portfolio.php';
+    });
 
 
     $r->group(['before' => 'csrf'], function (RouteCollector $r) {
@@ -121,6 +136,13 @@ $router->group(['prefix' => 'admin', 'before' => 'authAdmin'], callback: functio
             $r->post('/cancel', [Booking::class, 'cancel']);
         });
         /*  --- SERVICES --- */
+        $r->group(['prefix' => 'service'], function (RouteCollector $r) {
+            $r->post('/add', [Admin::class, 'addService']);
+            $r->post('/update', [Admin::class, 'updateService']);
+            $r->post('/delete', [Admin::class, 'deleteService']);
+            $r->post('/get-all', [Service::class, 'getAll']);
+
+        });
     });
 });
 

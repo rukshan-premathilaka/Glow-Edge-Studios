@@ -2,14 +2,18 @@
 
 use controller\Booking;
 use controller\Portfolio;
+use controller\Service;
 use controller\User;
 use middleware\Auth;
 
-
+$csrf = new \middleware\CsrfToken();
 $booking = new Booking();
 $portfolio = new Portfolio();
 $user = new User();
 $auth = new Auth();
+$services = new Service();
+
+$portfolio_data = $portfolio->getLimit();
 
 ?>
 
@@ -25,31 +29,17 @@ $auth = new Auth();
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        .brand-bg {
-            background-color: #604c84;
-        }
-        .brand-text {
-            color: #604c84;
-        }
-        .brand-border {
-            border-color: #604c84;
-        }
-        .transition-all-300 {
-            transition: all 0.3s ease-in-out;
-        }
-    </style>
+    <?php echo $csrf->getScriptTag()?>
 </head>
 <body class="bg-gray-50 text-gray-800">
 
-<!-- Header & Navigation blur background -->
+<!-- Header & Navigation -->
 <header class="bg-white shadow-md sticky top-0 z-50">
     <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
         <!-- Logo -->
-        <a href="/home" class="text-2xl font-bold brand-text">LOGO</a>
+        <a href="/home" class="text-2xl font-bold brand-text">
+            <img src="/public/assets/ui/LOGO.png" alt="Logo" class="w-auto h-12">
+        </a>
 
         <!-- Mobile Menu Button -->
         <div class="lg:hidden">
@@ -63,10 +53,10 @@ $auth = new Auth();
         <!-- Desktop Menu -->
         <div class="hidden lg:flex items-center space-x-6">
             <a href="/home" class="text-gray-600 hover:brand-text transition-all-300">Home</a>
-            <a href="#services" class="text-gray-600 hover:brand-text transition-all-300">Services</a>
-            <a href="#portfolio" class="text-gray-600 hover:brand-text transition-all-300">Portfolio</a>
-            <a href="#testimonials" class="text-gray-600 hover:brand-text transition-all-300">About Us</a>
-            <a href="#" class="text-gray-600 hover:brand-text transition-all-300">Contact Us</a>
+            <a href="/services" class="text-gray-600 hover:brand-text transition-all-300">Services</a>
+            <a href="/portfolios" class="text-gray-600 hover:brand-text transition-all-300">Portfolio</a>
+            <a href="#aboutus" class="text-gray-600 hover:brand-text transition-all-300">About Us</a>
+            <a href="#contactus" class="text-gray-600 hover:brand-text transition-all-300">Contact Us</a>
         </div>
 
         <!-- Sign Up / Sign In Buttons -->
@@ -91,10 +81,10 @@ $auth = new Auth();
     <!-- Mobile Menu -->
     <div id="mobile-menu" class="hidden lg:hidden bg-white px-6 pb-4 space-y-2">
         <a href="/home" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Home</a>
-        <a href="#services" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Services</a>
-        <a href="#portfolio" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Portfolio</a>
-        <a href="#testimonials" class="block text-gray-600 hover:brand-text transition-all-300 py-2">About Us</a>
-        <a href="#" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Contact Us</a>
+        <a href="/services" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Services</a>
+        <a href="/portfolios" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Portfolio</a>
+        <a href="#aboutus" class="block text-gray-600 hover:brand-text transition-all-300 py-2">About Us</a>
+        <a href="#contactus" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Contact Us</a>
         <hr>
         <?php if (!$auth->isLoggedIn()): ?>
             <a href="/user/login" class="block text-gray-600 hover:brand-text transition-all-300 py-2">Sign In</a>
@@ -156,63 +146,26 @@ $auth = new Auth();
             </div>
             <!-- Services Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Service Card 1 -->
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all-300">
-                    <img src="https://placehold.co/600x400/604c84/FFFFFF?text=Service+1" alt="Service 1" class="w-full h-48 object-cover">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold mb-2">Wedding Photography</h3>
-                        <p class="text-gray-600 mb-4">Capturing your special moments with artistry and passion.</p>
-                        <button class="w-full brand-bg text-white py-2 rounded-lg hover:opacity-90 transition-all-300">Book Now</button>
+
+                <?php foreach ($services->getServices() as $service): ?>
+                    <div class="bg-white cursor-pointer rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all-300">
+                        <img src="/public/assets/upload/<?php echo htmlspecialchars($service['image']); ?>" onerror="this.onerror=null; this.src='<?php echo htmlspecialchars($service['image']); ?>';" alt="<?php echo htmlspecialchars($service['title']); ?>" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold mb-2"><?php echo htmlspecialchars($service['title']); ?></h3>
+                            <p class="text-gray-600 mb-4"><?php echo htmlspecialchars($service['description']); ?></p>
+                            <p class="text-gray-800 font-bold mb-4">Price: LKR <?php echo htmlspecialchars($service['price']); ?></p>
+                            <button onclick="getBookingData(this)"
+                                    data-service-id="<?php echo htmlspecialchars($service['services_id']); ?>"
+                                    class="cursor-pointer book-now-btn w-full brand-bg text-white py-2 rounded-lg hover:opacity-90 transition-all-300">
+                                Book Now
+                            </button>
+                        </div>
                     </div>
-                </div>
-                <!-- Service Card 2 -->
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all-300">
-                    <img src="https://placehold.co/600x400/eeeeee/333333?text=Service+2" alt="Service 2" class="w-full h-48 object-cover">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold mb-2">Product Photography</h3>
-                        <p class="text-gray-600 mb-4">Showcasing your products in the best possible light.</p>
-                        <button class="w-full brand-bg text-white py-2 rounded-lg hover:opacity-90 transition-all-300">Book Now</button>
-                    </div>
-                </div>
-                <!-- Service Card 3 -->
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all-300">
-                    <img src="https://placehold.co/600x400/604c84/FFFFFF?text=Service+3" alt="Service 3" class="w-full h-48 object-cover">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold mb-2">Event Coverage</h3>
-                        <p class="text-gray-600 mb-4">Documenting your corporate events, parties, and more.</p>
-                        <button class="w-full brand-bg text-white py-2 rounded-lg hover:opacity-90 transition-all-300">Book Now</button>
-                    </div>
-                </div>
-                <!-- Service Card 4 -->
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all-300">
-                    <img src="https://placehold.co/600x400/eeeeee/333333?text=Service+4" alt="Service 4" class="w-full h-48 object-cover">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold mb-2">Portrait Sessions</h3>
-                        <p class="text-gray-600 mb-4">Creating timeless portraits for individuals and families.</p>
-                        <button class="w-full brand-bg text-white py-2 rounded-lg hover:opacity-90 transition-all-300">Book Now</button>
-                    </div>
-                </div>
-                <!-- Service Card 5 -->
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all-300">
-                    <img src="https://placehold.co/600x400/604c84/FFFFFF?text=Service+5" alt="Service 5" class="w-full h-48 object-cover">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold mb-2">Real Estate</h3>
-                        <p class="text-gray-600 mb-4">High-quality photos to make your listings stand out.</p>
-                        <button class="w-full brand-bg text-white py-2 rounded-lg hover:opacity-90 transition-all-300">Book Now</button>
-                    </div>
-                </div>
-                <!-- Service Card 6 -->
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:-translate-y-2 transition-all-300">
-                    <img src="https://placehold.co/600x400/eeeeee/333333?text=Service+6" alt="Service 6" class="w-full h-48 object-cover">
-                    <div class="p-6">
-                        <h3 class="text-xl font-semibold mb-2">Videography</h3>
-                        <p class="text-gray-600 mb-4">Cinematic videos that tell a compelling story.</p>
-                        <button class="w-full brand-bg text-white py-2 rounded-lg hover:opacity-90 transition-all-300">Book Now</button>
-                    </div>
-                </div>
+                <?php endforeach; ?>
+
             </div>
             <div class="text-center mt-12">
-                <button class="border-2 brand-border brand-text font-semibold py-2 px-8 rounded-lg hover:brand-bg hover:text-white transition-all-300">View All</button>
+                <a href="/services" class="border-2 brand-border brand-text font-semibold py-2 px-8 rounded-lg hover:brand-bg hover:text-white transition-all-300">View All</a>
             </div>
         </div>
     </section>
@@ -226,52 +179,32 @@ $auth = new Auth();
             </div>
             <!-- Portfolio Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- Portfolio Item 1 -->
-                <div class="group relative rounded-lg overflow-hidden">
-                    <img src="https://placehold.co/600x600/604c84/FFFFFF?text=Project+1" alt="Project 1" class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300">
-                    <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
-                        <h3 class="text-white text-2xl font-bold">Project 1</h3>
-                    </div>
-                </div>
-                <!-- Portfolio Item 2 -->
-                <div class="group relative rounded-lg overflow-hidden">
-                    <img src="https://placehold.co/600x600/eeeeee/333333?text=Project+2" alt="Project 2" class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300">
-                    <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
-                        <h3 class="text-white text-2xl font-bold">Project 2</h3>
-                    </div>
-                </div>
-                <!-- Portfolio Item 3 -->
-                <div class="group relative rounded-lg overflow-hidden">
-                    <img src="https://placehold.co/600x600/604c84/FFFFFF?text=Project+3" alt="Project 3" class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300">
-                    <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
-                        <h3 class="text-white text-2xl font-bold">Project 3</h3>
-                    </div>
-                </div>
-                <!-- Portfolio Item 4 -->
-                <div class="group relative rounded-lg overflow-hidden">
-                    <img src="https://placehold.co/600x600/eeeeee/333333?text=Project+4" alt="Project 4" class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300">
-                    <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
-                        <h3 class="text-white text-2xl font-bold">Project 4</h3>
-                    </div>
-                </div>
-                <!-- Portfolio Item 5 -->
-                <div class="group relative rounded-lg overflow-hidden">
-                    <img src="https://placehold.co/600x600/604c84/FFFFFF?text=Project+5" alt="Project 5" class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300">
-                    <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
-                        <h3 class="text-white text-2xl font-bold">Project 5</h3>
-                    </div>
-                </div>
-                <!-- Portfolio Item 6 -->
-                <div class="group relative rounded-lg overflow-hidden">
-                    <img src="https://placehold.co/600x600/eeeeee/333333?text=Project+6" alt="Project 6" class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300">
-                    <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
-                        <h3 class="text-white text-2xl font-bold">Project 6</h3>
-                    </div>
-                </div>
+                <?php if (!empty($portfolio_data)): ?>
+                    <?php foreach ($portfolio_data as $item): ?>
+                        <div class="group relative rounded-lg overflow-hidden" onclick="window.location.href='/portfolios?id=<?php echo urlencode($item['portfolio_id']); ?>'">
+                            <img
+                                    src="/public/assets/upload/<?php echo htmlspecialchars($item['image']); ?>"
+                                    alt="<?php echo htmlspecialchars($item['title']); ?>"
+                                    class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300"
+                            >
+                            <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
+                                <h3 class="text-white text-2xl font-bold">
+                                    <?php echo htmlspecialchars($item['title']); ?>
+                                </h3>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                <?php else: ?>
+                    <p class="text-center text-gray-500 col-span-3">No portfolio items found.</p>
+                <?php endif; ?>
             </div>
+
             <div class="text-center mt-12">
-                <button class="border-2 brand-border brand-text font-semibold py-2 px-8 rounded-lg hover:brand-bg hover:text-white transition-all-300">View More</button>
+                <button class="border-2 brand-border brand-text font-semibold py-2 px-8 rounded-lg hover:brand-bg hover:text-white transition-all-300">
+                    View More
+                </button>
             </div>
+
         </div>
     </section>
 
@@ -322,8 +255,63 @@ $auth = new Auth();
     </section>
 </main>
 
+<!-- About Us Section -->
+<section id="aboutus" class="py-20 bg-gray-50">
+    <div class="container mx-auto px-6 lg:px-16">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+
+            <!-- Left: Image -->
+            <div class="relative flex justify-center">
+                <img
+                        src="https://placehold.co/600x400/604c84/FFFFFF?text=GlowEdge+Studios"
+                        alt="GlowEdge Studios Team"
+                        class="rounded-2xl shadow-xl w-full max-w-lg object-cover"
+                >
+                <div class="absolute bottom-4 right-6 brand-bg text-white py-3 px-6 rounded-xl shadow-lg text-center">
+                    <p class="text-lg font-semibold">Creativity in Every Frame</p>
+                </div>
+            </div>
+
+            <!-- Right: Text -->
+            <div class="lg:pl-6">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-6 leading-tight">
+                    About <span class="brand-text">GlowEdge Studios</span>
+                </h2>
+                <p class="text-gray-600 mb-6 leading-relaxed text-justify">
+                    <strong>GlowEdge Studios</strong> is a creative agency specializing in professional
+                    <strong>photography</strong> and <strong>graphic design</strong>. We capture emotions, ideas, and stories
+                    through visuals that inspire and connect. Our goal is to blend art and technology to help brands and individuals
+                    express themselves in a visually stunning way.
+                </p>
+                <ul class="space-y-3 text-gray-700 mb-8">
+                    <li class="flex items-center">
+                        <span class="brand-text mr-2 text-xl">✔</span> Professional Photography Services
+                    </li>
+                    <li class="flex items-center">
+                        <span class="brand-text mr-2 text-xl">✔</span> Modern Graphic Design Solutions
+                    </li>
+                    <li class="flex items-center">
+                        <span class="brand-text mr-2 text-xl">✔</span> Creative Branding & Visual Identity
+                    </li>
+                    <li class="flex items-center">
+                        <span class="brand-text mr-2 text-xl">✔</span> Passionate & Skilled Student Team
+                    </li>
+                </ul>
+                <a
+                        href="/contact"
+                        class="inline-block brand-bg text-white font-semibold py-3 px-10 rounded-lg shadow-md hover:bg-[#162E6E] transition-all duration-300"
+                >
+                    Learn More
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
 <!-- Footer -->
-<footer class="brand-bg text-white">
+<footer id="contactus" class="brand-bg text-white">
     <div class="container mx-auto px-6 py-12">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
             <!-- About -->
@@ -368,15 +356,25 @@ $auth = new Auth();
     </div>
 </footer>
 
-<script>
-    // JavaScript for mobile menu toggle
-    const menuBtn = document.getElementById('menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
+<!-- Booking Modal -->
+<div id="bookingModal" class="hidden fixed inset-0 bg-black/65 bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg w-full max-w-lg relative">
+        <button type="button" class="absolute top-2 right-2 text-gray-600 hover:text-gray-900" onclick="closeBookingModal()">✕</button>
 
-    menuBtn.addEventListener('click', () => {
-        mobileMenu.classList.toggle('hidden');
-    });
-</script>
+        <h2 id="modalTitle" class=" text-2xl font-bold mb-2"></h2>
+        <p id="modalDescription" class=" text-gray-700 mb-2"></p>
+        <p id="modalPrice" class=" text-lg font-semibold mb-4"></p>
+
+        <form id="bookingForm" action="/user/booking/create" method="POST">
+            <input type="hidden" id="service_id" name="service_id" value="">
+            <textarea name="client_message" id="client_message" rows="4" placeholder="Your message" class="w-full border p-2 rounded mb-4"></textarea>
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Confirm Booking</button>
+        </form>
+    </div>
+</div>
+
+<script type="module" src="/public/js/user/booking.js" ></script>
+<script type="module" src="/public/js/home/home.js"></script>
 </body>
 </html>
 

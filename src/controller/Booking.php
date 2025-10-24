@@ -49,9 +49,21 @@ class Booking extends Helper
 
         return DBHandle::query($quarry, $params);
     }
-    public function getDetails() : array
+    public function getDetails() : string
     {
-        $id = $this->GetInput('id');
+        $id = $this->PostInput('id');
+        $quarry = 'SELECT *
+                FROM bookings b
+                    INNER JOIN services s ON b.services_services_id = s.services_id
+                    INNER JOIN user u ON b.user_user_id = u.user_id
+                WHERE booking_id = :id;';
+        $data = DBHandle::query($quarry, ['id' => $id]);
+
+        return $this->jsonResponse("success", "Data Loaded!", 200,$data[0]);
+    }
+    public function getDetailsAdmin():array
+    {
+        $id = $this->getInput('id');
         $quarry = 'SELECT *
                 FROM bookings b
                     INNER JOIN services s ON b.services_services_id = s.services_id
@@ -150,6 +162,62 @@ class Booking extends Helper
         return DBHandle::query($quarry);
     }
 
+    public function confirm(): string
+    {
+        $id = $this->PostInput('id');
+        DBHandle::query("UPDATE bookings SET status = 'confirmed' WHERE booking_id = :id;", ['id' => $id]);
+        return $this->jsonResponse("success", "Confirmed");
+    }
+
+    public function cancel(): string
+    {
+        $id = $this->PostInput('id');
+        DBHandle::query("UPDATE bookings SET status = 'cancelled' WHERE booking_id = :id;", ['id' => $id]);
+        return $this->jsonResponse("success", "Canceled");
+    }
+
+    public function delete(): string
+    {
+        $id = $this->PostInput('id');
+        DBHandle::query("DELETE FROM bookings WHERE booking_id = :id;", ['id' => $id]);
+        return $this->jsonResponse("success", "Deleted");
+    }
+
+    public function create(): string
+    {
+
+        $userId = $_SESSION['user']['user_id'] ?? null;
+
+
+        $serviceId = $this->PostInput('service_id');
+        $message   = $this->PostInput('client_message');
+
+        if (empty($serviceId)) {
+            return $this->jsonResponse('error', 'Service ID is missing.', 400);
+        }
+
+        try {
+            $sql = "INSERT INTO bookings (user_user_id, services_services_id, client_message, status, created_at)
+                    VALUES (:user_id, :service_id, :message, 'pending', NOW())";
+
+            DBHandle::query($sql, [
+                ':user_id' => $userId,
+                ':service_id' => $serviceId,
+                ':message' => $message,
+            ]);
+
+            return $this->jsonResponse('success', 'Booking created successfully.');
+        } catch (\Throwable $th) {
+            return $this->jsonResponse('error', 'Failed to create booking: ' . $th->getMessage(), 500);
+        }
+    }
+
+    public function get(): string
+    {
+        $id = $this->PostInput('id');
+        $data = DBHandle::query('SELECT * FROM services WHERE services_id = :id;', ['id' => $id]);
+        return $this->jsonResponse("success", "Created",200 ,$data[0]);
+    }
 
 
 }

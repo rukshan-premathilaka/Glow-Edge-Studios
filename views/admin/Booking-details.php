@@ -6,7 +6,7 @@ $service = new \controller\Service();
 $csrf = new \middleware\CsrfToken();
 $user = new \controller\User();
 
-$data = $booking->getDetails();
+$data = $booking->getDetailsAdmin();
 
 /*echo "<pre>";
 print_r($data);
@@ -56,7 +56,7 @@ echo "</pre>";*/
             <p>Client Message: <?php echo $data['client_message']; ?></p>
             <div class="spacer"></div>
             <div class="toolbar">
-                <button class="btn" data-action="confirm" data-name="this booking">Confirm Booking</button>
+                <button class="btn" onclick="" data-action="confirm" data-name="this booking">Confirm Booking</button>
                 <button class="btn warn" data-action="cancel" data-name="this booking">Cancel Booking</button>
             </div>
         </div>
@@ -68,17 +68,18 @@ echo "</pre>";*/
                 <div><strong><?php echo $data['name']; ?></strong><div class="muted"><?php echo $data['address'] ? $data['address'] : 'Address not provided'; ?></div></div>
             </div>
             <div class="spacer"></div>
-            <button class="btn ghost" onclick="flash('Message sent')">Send Message</button>
+            <a class="btn ghost" style="background-color: #1f8f52; color: white" href="https://wa.me/<?php echo $data['whatsapp']?>">Chat Wih Whatsapp (<?php echo $data['whatsapp']?>)</a>
         </div>
 
         <div class="card" style="grid-column:span 3;">
-            <div class="section-title">Review</div>
-            <textarea placeholder="Add an review" style="width:100%;min-height:110px;margin-top:8px"></textarea>
-            <div class="toolbar"><button class="btn primary" data-action="save">Add Review</button></div>
+            <div class="section-title">Massage for client</div>
+            <textarea placeholder="Add an massage" style="width:100%;min-height:110px;margin-top:8px"></textarea>
+            <div class="toolbar"><button class="btn primary" data-action="save">Add Massage</button></div>
         </div>
     </div>
 </main>
 <script src="/public/js/admin/script.js"></script>
 <script type="module" src="/public/js/user/logout.js"></script>
+<script type="module" src="/public/js/admin/booking/booking-details.js"></script>
 </body>
 </html>

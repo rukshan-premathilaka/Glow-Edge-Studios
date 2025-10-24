@@ -30,7 +30,7 @@ $user = new \controller\User();
 
   <main class="main">
     <div class="topbar">
-      <div class="welcome">Admin Panel · Add / Edit Service</div>
+      <div class="welcome">Admin Panel · Add Service</div>
       <div class="profile-wrap"><span class="profile-name">Welcome, <?php echo $user->getUserName() ?></span>
           <div style="width: 50px; height: 50px; border-radius: 50%; overflow: hidden;">
               <img src="<?php echo $user->getProfilePic(); ?>"
@@ -42,33 +42,40 @@ $user = new \controller\User();
     </div>
 
     <div class="container">
-      <form class="card form">
+      <form id="addService" class="card form" method="post" action="/admin/service/add">
         <div class="row">
           <div>
             <label>Title</label>
-            <input type="text" placeholder="e.g., Wedding Photography"/>
+            <input name="title" type="text" placeholder="e.g., Wedding Photography"/>
           </div>
           <div>
             <label>Price (LKR)</label>
-            <input type="number" placeholder="e.g., 150000"/>
+            <input name="price" type="number" placeholder="e.g., 150000"/>
           </div>
         </div>
         <div>
           <label>Description</label>
-          <textarea placeholder="Describe the service..."></textarea>
+          <textarea name="description" placeholder="Describe the service..."></textarea>
         </div>
         <div>
           <label>Cover Image</label>
-          <input type="file" />
+          <input name="image" type="file" />
         </div>
         <div class="toolbar">
-          <a class="btn ghost" href="services.html">Cancel</a>
-          <button class="btn primary" type="button" data-action="save">Save</button>
+          <a class="btn ghost" href="/admin/services">Cancel</a>
+          <button class="btn primary" type="submit" data-action="save">Save</button>
         </div>
+
+          <!-- CSRF Token -->
+          <?php
+          echo $csrf->getInputHtml();
+          ?>
+
       </form>
     </div>
   </main>
   <script src="/public/js/admin/script.js"></script>
   <script type="module" src="/public/js/user/logout.js"></script>
+  <script type="module" src="/public/js/service/service.js"></script>
 </body>
 </html>

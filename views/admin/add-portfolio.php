@@ -12,7 +12,7 @@ $user = new \controller\User();
 <html lang="en">
 <head>
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Admin Panel · Add/Edit Portfolio</title>
+  <title>Admin Panel · Add Portfolio</title>
   <link rel="stylesheet" href="/public/css/admin/style.css"/>
     <?php echo $csrf->getScriptTag(); ?>
 </head>
@@ -72,5 +72,6 @@ $user = new \controller\User();
   </main>
   <script src="/public/js/admin/script.js"></script>
   <script type="module" src="/public/js/user/logout.js"></script>
+  <script type="module" src="/public/js/admin/portfolio/add-edit-portfolio.js"></script>
 </body>
 </html>

@@ -117,8 +117,7 @@ $user = new \controller\User();
                       <td><?php echo $bookingDate; ?></td>
                       <td><span class="badge <?php echo $badgeClass; ?>"><?php echo ucfirst($status); ?></span></td>
                       <td class="toolbar">
-                          <a class="btn ghost" href="/admin/booking-details?id=<?php echo $bookingId; ?>">Details</a>
-                          <button class="btn ghost" data-action="details" data-name="booking" data-id="<?php echo $bookingId; ?>">Details</button>
+                          <a  class="btn ghost" href="/admin/booking-details?id=<?php echo $bookingId; ?>">Details</a>
                           <?php echo $buttons; ?>
                       </td>
                   </tr>

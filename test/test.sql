@@ -102,3 +102,11 @@ FROM bookings
     INNER JOIN services s ON bookings.services_services_id = s.services_id
     INNER JOIN user u ON bookings.user_user_id = u.user_id
 LIMIT :limit OFFSET :offset;
+
+SELECT *
+FROM bookings b
+         INNER JOIN services s ON b.services_services_id = s.services_id
+         INNER JOIN user u ON b.user_user_id = u.user_id
+WHERE booking_id = :id;
+
+SELECT * FROM services WHERE services_id = :id;

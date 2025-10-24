@@ -1,5 +1,6 @@
 import { Massage } from "../../massage/massage.js";
 
+// Get all booking
 document.getElementById('statusFilter').addEventListener('change' , function (e) {
     e.preventDefault();
 
@@ -142,3 +143,14 @@ document.querySelector('tbody').addEventListener('click', function(e) {
     }
 });
 
+
+document.getElementById('whatsapp').addEventListener('click', function() {
+
+    const whatsappNumber = this.getAttribute('data-id');
+    if (whatsappNumber) {
+        const whatsappUrl = `https://wa.me/${whatsappNumber}`;
+        window.open(whatsappUrl, '_blank');
+    } else {
+        console.error('WhatsApp number is missing from the data-id attribute.');
+    }
+});

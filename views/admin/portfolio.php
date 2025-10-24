@@ -28,6 +28,11 @@ $user = new \controller\User();
     </nav>
   </aside>
 
+
+  <pre>
+      <?php print_r($portfolio->getAll()); ?>
+  </pre>
+
   <main class="main">
     <div class="topbar">
       <div class="welcome">Admin Panel · Manage Portfolio</div>
@@ -60,36 +65,45 @@ $user = new \controller\User();
       </div>
       <div class="spacer"></div>
 
-      <div class="grid cols-3">
-        <!-- Sample item cards -->
-        <div class="card">
-          <div class="section-title">Sample Work 01</div>
-          <div class="muted" style="margin-bottom:10px">Category: Photography</div>
-          <div class="toolbar">
-            <a href="add-portfolio.php" class="btn">Edit</a>
-            <button class="btn danger" data-action="delete" data-name="portfolio item">Delete</button>
-          </div>
+        <div class="grid cols-3">
+            <?php
+            $portfolioItems = $portfolio->getAll(); // Fetch data into a variable
+
+            if ($portfolioItems && is_array($portfolioItems)) {
+                foreach ($portfolioItems as $item):
+                    // Sanitize and map data to local variables
+                    $id = htmlspecialchars($item['portfolio_id']);
+                    $title = htmlspecialchars($item['title']);
+                    $description = htmlspecialchars($item['description']);
+                    $imageName = htmlspecialchars($item['image']); // The file name from the database
+                    $category = 'Others'; // Placeholder: Replace this if your DB returns a category field!
+                    ?>
+                    <div class="card">
+                        <div class="section-title"><?php echo $title; ?></div>
+                        <div class="muted" style="margin-bottom:10px">Category: <?php echo $category; ?></div>
+
+                        <div style="height: 150px; overflow: hidden; margin-bottom: 10px; border-radius: 4px;">
+                            <img src="/public/assets/upload/<?php echo $imageName; ?>"
+                                 alt="Image for <?php echo $title; ?>"
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div class="toolbar">
+                            <a href="/admin/edit_portfolio?id=<?php echo $id; ?>" class="btn">Edit</a>
+                            <button class="btn danger" data-action="delete" data-id="<?php echo $id; ?>" data-name="portfolio item">Delete</button>
+                        </div>
+                    </div>
+                <?php
+                endforeach;
+            } else {
+                echo '<div style="grid-column: 1 / -1; text-align: center; padding: 20px;">No portfolio items found.</div>';
+            }
+            ?>
         </div>
-        <div class="card">
-          <div class="section-title">Sample Work 02</div>
-          <div class="muted" style="margin-bottom:10px">Category: Graphic Design</div>
-          <div class="toolbar">
-            <a href="add-portfolio.php" class="btn">Edit</a>
-            <button class="btn danger" data-action="delete" data-name="portfolio item">Delete</button>
-          </div>
-        </div>
-        <div class="card">
-          <div class="section-title">Sample Work 03</div>
-          <div class="muted" style="margin-bottom:10px">Category: Others</div>
-          <div class="toolbar">
-            <a href="add-portfolio.php" class="btn">Edit</a>
-            <button class="btn danger" data-action="delete" data-name="portfolio item">Delete</button>
-          </div>
-        </div>
-      </div>
+
     </div>
   </main>
   <script src="/public/js/admin/script.js"></script>
   <script type="module" src="/public/js/user/logout.js"></script>
+  <script type="module" src="/public/js/admin/portfolio/portfolio.js"></script>
 </body>
 </html>

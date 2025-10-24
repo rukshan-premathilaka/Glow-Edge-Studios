@@ -37,6 +37,7 @@
     </main>
 
 <script src="/public/js/script.js"></script>
+
 <script type="module" src="/public/js/user/signup.js"></script>
 </body>
 </html>

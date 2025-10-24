@@ -28,10 +28,28 @@ class Portfolio extends Helper
         return $this->jsonResponse("success", "Portfolio item added!");
     }
 
-    public function update(int $id, string $title, string $description, string $image): string
+    // Assuming this method is inside the \controller\Portfolio class
+// and DBHandle::query() is available.
+    public function update(int $id, string $title, string $description, string $image = null): string
     {
+        // --- 1. Define Base Query and Parameters ---
+        $sql = "UPDATE portfolio SET title = :title, description = :description, image = :img";
+        $params = [
+            'id' => $id,
+            'title' => $title,
+            'description' => $description,
+            'image' => $image
+        ];
 
-        return $this->jsonResponse("success", "Portfolio item updated!");
+        $sql .= " WHERE portfolio_id = :id";
+
+        $result = DBHandle::query($sql, $params);
+
+        if ($result === false) { // Check for explicit failure
+            return $this->jsonResponse("error", "Database error: Failed to update portfolio item.", 500);
+        }
+
+        return $this->jsonResponse("success", "Portfolio item updated successfully!");
     }
 
     public function delete(int $id): string
@@ -50,6 +68,19 @@ class Portfolio extends Helper
     public function getAll(): array
     {
         return DBHandle::query("SELECT * FROM portfolio");
+    }
+
+    public function getLimit(): array
+    {
+        return DBHandle::query("SELECT * FROM portfolio LIMIT 9");
+    }
+
+    public function getPortfolioItem(): array
+    {
+        $id = $this->getInput("id");
+        $result = DBHandle::query("SELECT * FROM portfolio ");
+
+        return (DBHandle::query("SELECT * FROM portfolio where portfolio_id = :id;", ['id' => $id]))[0];
     }
 
     public function getCount(): string
