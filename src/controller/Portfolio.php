@@ -28,12 +28,12 @@ class Portfolio extends Helper
         return $this->jsonResponse("success", "Portfolio item added!");
     }
 
-    // Assuming this method is inside the \controller\Portfolio class
-// and DBHandle::query() is available.
     public function update(int $id, string $title, string $description, string $image = null): string
     {
-        // --- 1. Define Base Query and Parameters ---
-        $sql = "UPDATE portfolio SET title = :title, description = :description, image = :img";
+        $sql = "UPDATE portfolio 
+            SET title = :title, description = :description, image = :image 
+            WHERE portfolio_id = :id";
+
         $params = [
             'id' => $id,
             'title' => $title,
@@ -41,34 +41,50 @@ class Portfolio extends Helper
             'image' => $image
         ];
 
-        $sql .= " WHERE portfolio_id = :id";
-
         $result = DBHandle::query($sql, $params);
 
-        if ($result === false) { // Check for explicit failure
+        if ($result === false) {
             return $this->jsonResponse("error", "Database error: Failed to update portfolio item.", 500);
         }
 
         return $this->jsonResponse("success", "Portfolio item updated successfully!");
     }
 
+
     public function delete(int $id): string
     {
+        // Extra safety: ensure record exists before deletion
+        $exists = DBHandle::query("SELECT portfolio_id FROM portfolio WHERE portfolio_id = :id", [
+            'id' => $id
+        ]);
+
+        if (empty($exists)) {
+            return $this->jsonResponse("error", "Portfolio item not found!", 404);
+        }
+
+        // Perform delete
         $result = DBHandle::query("DELETE FROM portfolio WHERE portfolio_id = :id", [
             'id' => $id
         ]);
 
-        if (!$result) {
+        if ($result === false) {
             return $this->jsonResponse("error", "Database error: Portfolio item not deleted!", 500);
         }
 
-        return $this->jsonResponse("success", "Portfolio item deleted!");
+        return $this->jsonResponse("success", "Portfolio item deleted successfully!");
     }
+
 
     public function getAll(): array
     {
-        return DBHandle::query("SELECT * FROM portfolio");
+        return DBHandle::query("SELECT * FROM portfolio;");
     }
+
+    public function getAllAsJSON(): string
+    {
+        return $this->jsonResponse("success", "Portfolio items fetched successfully!",  200,$this->getAll());
+    }
+
 
     public function getLimit(): array
     {

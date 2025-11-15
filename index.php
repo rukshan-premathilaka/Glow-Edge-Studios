@@ -3,6 +3,7 @@
 require 'vendor/autoload.php';
 
 use controller\Booking;
+use controller\Portfolio;
 use Phroute\Phroute\Dispatcher;
 use Phroute\Phroute\RouteCollector;
 use controller\User;
@@ -127,6 +128,7 @@ $router->group(['prefix' => 'admin', 'before' => 'authAdmin'], callback: functio
             $r->post('/add', [Admin::class, 'addPortfolioItem']);
             $r->post('/update', [Admin::class, 'updatePortfolioItem']);
             $r->post('/delete', [Admin::class, 'deletePortfolioItem']);
+            $r->Post('/get-all', [Portfolio::class, 'getAllAsJSON']);
         });
         /*  --- BOOKINGS --- */
         $r->group(['prefix' => 'booking'], function (RouteCollector $r) {
@@ -134,6 +136,7 @@ $router->group(['prefix' => 'admin', 'before' => 'authAdmin'], callback: functio
             $r->post('/confirm', [Booking::class, 'confirm']);
             $r->post('/delete', [Booking::class, 'delete']);
             $r->post('/cancel', [Booking::class, 'cancel']);
+            $r->post('/msg', [Booking::class, 'msg']);
         });
         /*  --- SERVICES --- */
         $r->group(['prefix' => 'service'], function (RouteCollector $r) {
@@ -141,7 +144,6 @@ $router->group(['prefix' => 'admin', 'before' => 'authAdmin'], callback: functio
             $r->post('/update', [Admin::class, 'updateService']);
             $r->post('/delete', [Admin::class, 'deleteService']);
             $r->post('/get-all', [Service::class, 'getAll']);
-
         });
     });
 });

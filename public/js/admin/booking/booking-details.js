@@ -79,3 +79,47 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('Sending message to client:', messageTextarea.value);
     });
 });
+
+
+document.getElementById('saveMassage').addEventListener('click', function (e) {
+    e.preventDefault(); // ✅ fix: event parameter added
+
+    const messageTextarea = document.getElementById('massage');
+    const bookingId = this.dataset.action; // ✅ get data-action value from button
+
+    // Validate message input
+    if (!messageTextarea.value.trim()) {
+        Massage({ status: 'error', message: 'Please enter a message before saving.' });
+        return;
+    }
+
+    const data = new FormData();
+    data.append('booking_id', bookingId);
+    data.append('message', messageTextarea.value.trim());
+    data.append(csrf.name, csrf.value);
+
+    for (const [key, value] of data.entries()) {
+        console.log(`${key}:`, value);
+    }
+
+    fetch('/admin/booking/msg', {
+        method: 'POST',
+        body: data,
+        credentials: 'same-origin',
+        headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+        .then(response => response.json())
+        .then(response => {
+            Massage(response);
+            if (response.status === 'success') {
+                messageTextarea.value = '';
+            }
+        })
+        .catch(error => {
+            console.error('Server Error:', error);
+            Massage({ status: 'error', message: 'An error occurred. Please try again.' });
+        });
+});

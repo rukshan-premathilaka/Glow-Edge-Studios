@@ -13,7 +13,7 @@ $user = new User();
 $auth = new Auth();
 $services = new Service();
 
-$portfolio_data = $portfolio->getLimit();
+$portfolio_data = $portfolio->getAll();
 
 ?>
 
@@ -30,6 +30,7 @@ $portfolio_data = $portfolio->getLimit();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <?php echo $csrf->getScriptTag()?>
+
 </head>
 <body class="bg-gray-50 text-gray-800">
 
@@ -107,26 +108,42 @@ $portfolio_data = $portfolio->getLimit();
 
 <main>
     <!-- Portfolio Section -->
-    <section id="portfolio" class="py-20 bg-white">
+    <section id="portfolio" class="py-20 bg-gray-50">
         <div class="container mx-auto px-6">
+            <!-- Section Header -->
             <div class="text-center mb-12">
-                <h2 class="text-4xl font-bold text-gray-900">Our Portfolio</h2>
-                <p class="text-gray-600 mt-4 max-w-2xl mx-auto">A glimpse into our diverse work, showcasing our passion and craftsmanship.</p>
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                    Our <span class="text-[#604c84]">Portfolio</span>
+                </h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    Explore our creative works in <strong>photography</strong> and <strong>graphic design</strong> —
+                    capturing stories, emotions, and art through every frame.
+                </p>
             </div>
-            <!-- Portfolio Grid -->
+
+            <!-- Gallery Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 <?php if (!empty($portfolio_data)): ?>
                     <?php foreach ($portfolio_data as $item): ?>
-                        <div class="group relative rounded-lg overflow-hidden" onclick="window.location.href='/portfolios?id=<?php echo urlencode($item['portfolio_id']); ?>'">
+                        <div
+                                class="group relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl bg-white transition-all-300 cursor-pointer"
+                                onclick="openPortfolioModal('<?php echo addslashes($item['title']); ?>', '<?php echo addslashes($item['description']); ?>', '/public/assets/upload/<?php echo htmlspecialchars($item['image']); ?>')">
+
+                            <!-- Image -->
                             <img
-                                src="/public/assets/upload/<?php echo htmlspecialchars($item['image']); ?>"
-                                alt="<?php echo htmlspecialchars($item['title']); ?>"
-                                class="w-full h-full object-cover transform group-hover:scale-110 transition-all-300"
+                                    src="/public/assets/upload/<?php echo htmlspecialchars($item['image']); ?>"
+                                    alt="<?php echo htmlspecialchars($item['title']); ?>"
+                                    class="w-full h-80 object-cover transform group-hover:scale-110 transition-all-300"
                             >
-                            <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all-300">
-                                <h3 class="text-white text-2xl font-bold">
+
+                            <!-- Overlay on Hover -->
+                            <div class="absolute inset-0 bg-black bg-opacity-50 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-all-300 p-6">
+                                <h3 class="text-white text-2xl font-semibold mb-2">
                                     <?php echo htmlspecialchars($item['title']); ?>
                                 </h3>
+                                <p class="text-gray-200 text-sm leading-relaxed line-clamp-2">
+                                    <?php echo htmlspecialchars($item['description']); ?>
+                                </p>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -135,17 +152,45 @@ $portfolio_data = $portfolio->getLimit();
                 <?php endif; ?>
             </div>
 
-            <div class="text-center mt-12">
-                <button
-                    class="border-2 brand-border brand-text font-semibold py-2 px-8 rounded-lg hover:brand-bg hover:text-white transition-all-300"
-                    onclick="window.location.href='/portfolios'"
-                >
-                    View More
-                </button>
-            </div>
-
         </div>
     </section>
+
+    <!-- Portfolio Modal -->
+    <div id="portfolioModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full mx-4 relative animate-fadeIn">
+            <!-- Close Button -->
+            <button onclick="closePortfolioModal()" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl font-bold">&times;</button>
+
+            <!-- Modal Content -->
+            <img id="modalImage" src="" alt="Portfolio Image" class="w-full h-80 md:h-[500px] object-cover rounded-t-2xl">
+            <div class="p-6">
+                <h3 id="modalTitle" class="text-2xl font-bold text-gray-800 mb-2"></h3>
+                <p id="modalDescription" class="text-gray-600 leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Script -->
+    <script>
+        function openPortfolioModal(title, description, imageUrl) {
+            const modal = document.getElementById('portfolioModal');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalDescription').textContent = description;
+            document.getElementById('modalImage').src = imageUrl;
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // disable scroll
+        }
+
+        function closePortfolioModal() {
+            const modal = document.getElementById('portfolioModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto'; // enable scroll
+        }
+    </script>
+
+
+
+
 
 </main>
 

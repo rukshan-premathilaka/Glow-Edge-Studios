@@ -8,6 +8,9 @@ $data = $user->getUserData();
 
 $Bookings = (new \controller\Booking())->getAllByUser();
 
+/*echo "<pre>";
+print_r($Bookings);
+echo "</pre>";*/
 ?>
 
 <!DOCTYPE html>
@@ -18,42 +21,9 @@ $Bookings = (new \controller\Booking())->getAllByUser();
   <title>My Bookings - Glow Edge</title>
   <link rel="stylesheet" href="/public/css/user/user-panel.css">
     <?php echo $csrf->getScriptTag(); ?>
+
 </head>
 <body>
-
-<!-- Booking Details Card (hidden by default) -->
-<div id="bookingDetailsCard" class="details-overlay">
-    <div class="details-card">
-        <button class="close-btn" onclick="closeBookingDetails()">&times;</button>
-        <h2 id="detailsTitle">Service Title</h2>
-
-        <div class="details-row">
-            <span class="label">Status:</span>
-            <span class="value" id="detailsStatus"></span>
-        </div>
-
-        <div class="details-row">
-            <span class="label">Requested At:</span>
-            <span class="value" id="detailsCreated"></span>
-        </div>
-
-        <div class="details-row">
-            <span class="label">Updated At:</span>
-            <span class="value" id="detailsUpdated"></span>
-        </div>
-
-        <div class="details-section">
-            <h4>Your Message</h4>
-            <p id="detailsClientMsg"></p>
-        </div>
-
-        <div class="details-section">
-            <h4>Admin Reply</h4>
-            <p id="detailsAdminMsg"></p>
-        </div>
-    </div>
-</div>
-
 
 
   <div class="sidebar">
@@ -81,28 +51,50 @@ $Bookings = (new \controller\Booking())->getAllByUser();
 
 
       <div style="overflow-y: scroll; height: calc(100vh - 100px);">
-      <?php
+          <?php
+          foreach ($Bookings as $booking) {
 
-      if (empty($Bookings)) {
-          echo '<br><br><p style="text-align: center;">No bookings found.</p>';
-      }
+              echo '<div class="booking-card">';
+              echo '<h3>' . htmlspecialchars($booking['title']) . '</h3>';
 
-      foreach ($Bookings as $booking) {
+              // --- Status Time ---
+              switch ($booking['status']) {
+                  case 'pending':
+                      echo '<p><strong>Requested at:</strong> ' . htmlspecialchars($booking['created_at']) . '</p>';
+                      break;
+                  case 'confirmed':
+                      echo '<p><strong>Booked for:</strong> ' . htmlspecialchars($booking['created_at']) . '</p>';
+                      break;
+                  case 'completed':
+                      echo '<p><strong>Completed at:</strong> ' . htmlspecialchars($booking['created_at']) . '</p>';
+                      break;
+                  case 'cancelled':
+                      echo '<p><strong>Cancelled at:</strong> ' . htmlspecialchars($booking['created_at']) . '</p>';
+                      break;
+              }
 
-          echo '<div class="booking-card">';
-          echo '<h3>' . $booking['title'] . '</h3>';
-          if ($booking['status'] === 'pending') { echo '<p>Requested at: ' . $booking['created_at'] . '</p>'; }
-          if ($booking['status'] === 'confirmed') { echo '<p>Booked for: ' . $booking['created_at'] . '</p>'; }
-          if ($booking['status'] === 'completed') { echo '<p>Completed at: ' . $booking['created_at'] . '</p>'; }
-          if ($booking['status'] === 'cancelled') { echo '<p>Cancelled at: ' . $booking['created_at'] . '</p>'; }
-          echo '<span class="status ' . $booking['status'] . '">' . $booking['status'] . '</span>';
-          echo '<button class="view-details" onclick="viewBookingDetails( '. $booking['booking_id'] .')">View Details</button>';
-          echo '</div>';
-      }
-      ?>
+              echo '<span class="status ' . htmlspecialchars($booking['status']) . '">' . htmlspecialchars($booking['status']) . '</span>';
+
+              // --- Service Info ---
+              echo '<div class="service-info">';
+              echo '<img src="/public/assets/upload/' . htmlspecialchars($booking['image']) . '" alt="' . htmlspecialchars($booking['title']) . '" class="service-image">';
+              echo '<p><strong>Description:</strong> ' . htmlspecialchars($booking['description']) . '</p>';
+              echo '<p><strong>Price:</strong> LKR ' . number_format($booking['price'], 2) . '</p>';
+              echo '</div>';
+
+              // --- Messages ---
+              echo '<div class="messages">';
+              echo '<p><strong>Client Message:</strong> ' . (!empty($booking['client_message']) ? htmlspecialchars($booking['client_message']) : 'N/A') . '</p>';
+              echo '<p><strong>Admin Message:</strong> ' . (!empty($booking['admin_msg']) ? htmlspecialchars($booking['admin_msg']) : 'N/A') . '</p>';
+              echo '</div>';
+              echo '</div>';
+          }
+          ?>
       </div>
 
   </div>
+
+
 
 
   <script type="module" src="/public/js/user/logout.js"></script>

@@ -7,7 +7,6 @@ $csrf = new \middleware\CsrfToken();
 $user = new \controller\User();
 
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,6 +19,7 @@ $user = new \controller\User();
   <aside class="sidebar">
     <div class="brand"><img src="/public/assets/ui/LOGO.png" alt="Logo"/><h1>Glow Edge</h1></div>
     <nav class="nav">
+        <a href="/">home</a>
       <a href="/admin/dashboard">Dashboard</a>
       <a href="/admin/portfolio">Portfolio</a>
       <a href="/admin/services">Services</a>
@@ -29,9 +29,7 @@ $user = new \controller\User();
   </aside>
 
 
-  <pre>
-      <?php print_r($portfolio->getAll()); ?>
-  </pre>
+
 
   <main class="main">
     <div class="topbar">
@@ -44,6 +42,7 @@ $user = new \controller\User();
         </div>
         <div class="dropdown">
           <nav class="nav">
+              <a href="/">Home</a>
             <a href="/admin/dashboard">Dashboard</a>
             <a href="/admin/portfolio">Portfolio</a>
             <a href="/admin/services">Services</a>
@@ -56,16 +55,16 @@ $user = new \controller\User();
 
     <div class="container">
       <div class="toolbar">
-        <div class="muted">Filters:</div>
+       <!-- <div class="muted">Filters:</div>
         <button class="btn ghost">All</button>
         <button class="btn ghost">Photography</button>
         <button class="btn ghost">Graphic Design</button>
-        <button class="btn ghost">Others</button>
+        <button class="btn ghost">Others</button>-->
         <a href="/admin/add_portfolio" class="btn primary">+ Add New Item</a>
       </div>
       <div class="spacer"></div>
 
-        <div class="grid cols-3">
+        <div class="grid cols-3 " style="overflow-x: auto;height: 75vh;">
             <?php
             $portfolioItems = $portfolio->getAll(); // Fetch data into a variable
 
@@ -80,7 +79,7 @@ $user = new \controller\User();
                     ?>
                     <div class="card">
                         <div class="section-title"><?php echo $title; ?></div>
-                        <div class="muted" style="margin-bottom:10px">Category: <?php echo $category; ?></div>
+                        <!--<div class="muted" style="margin-bottom:10px">Category: <?php /*echo $category; */?></div>-->
 
                         <div style="height: 150px; overflow: hidden; margin-bottom: 10px; border-radius: 4px;">
                             <img src="/public/assets/upload/<?php echo $imageName; ?>"

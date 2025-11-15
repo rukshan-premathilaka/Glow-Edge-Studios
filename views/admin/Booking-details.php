@@ -73,8 +73,13 @@ echo "</pre>";*/
 
         <div class="card" style="grid-column:span 3;">
             <div class="section-title">Massage for client</div>
-            <textarea placeholder="Add an massage" style="width:100%;min-height:110px;margin-top:8px"></textarea>
-            <div class="toolbar"><button class="btn primary" data-action="save">Add Massage</button></div>
+
+            <textarea id="massage" placeholder="Add a message" style="width:100%;min-height:110px;margin-top:8px"></textarea>
+            <div class="toolbar">
+                <button id="saveMassage"
+                        class="btn primary"
+                        data-action="<?php echo $data['booking_id']; ?>">Add Message</button>
+            </div>
         </div>
     </div>
 </main>

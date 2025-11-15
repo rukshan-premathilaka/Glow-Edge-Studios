@@ -13,8 +13,6 @@ class Booking extends Helper
             session_start();
         }
     }
-
-
     public function add(): string
     {
         $user_id = $_SESSION['user']['user_id'];
@@ -147,7 +145,8 @@ class Booking extends Helper
                         s.title service_title,
                         s.price service_price,
                         u.name user_name,
-                        u.email user_email
+                        u.email user_email,
+                        b.booking_id
                     FROM
                         bookings b
                             INNER JOIN
@@ -156,7 +155,7 @@ class Booking extends Helper
                         user u ON b.user_user_id = u.user_id
                     ORDER BY
                         b.created_at
-                    LIMIT 20;
+                    LIMIT 5;
                   ';
 
         return DBHandle::query($quarry);
@@ -219,5 +218,13 @@ class Booking extends Helper
         return $this->jsonResponse("success", "Created",200 ,$data[0]);
     }
 
+    public function msg(): string
+    {
+        $id = $this->PostInput('booking_id');
+        $msg = $this->PostInput('message');
+
+        DBHandle::query("UPDATE bookings SET admin_msg = :msg WHERE booking_id = :id;", ['id' => $id, 'msg' => $msg]);
+        return $this->jsonResponse("success", "Message added!");
+    }
 
 }

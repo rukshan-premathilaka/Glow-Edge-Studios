@@ -21,6 +21,7 @@ $user = new \controller\User();
   <aside class="sidebar">
     <div class="brand"><img src="/public/assets/ui/LOGO.png" alt="Logo"/><h1>Glow Edge</h1></div>
     <nav class="nav">
+        <a href="/">Home</a>
       <a href="/admin/dashboard">Dashboard</a>
       <a href="/admin/portfolio">Portfolio</a>
       <a href="/admin/services">Services</a>
@@ -40,6 +41,7 @@ $user = new \controller\User();
           </div>
         <div class="dropdown">
             <nav class="nav">
+                <a href="/">Home</a>
                 <a href="/admin/dashboard">Dashboard</a>
                 <a href="/admin/portfolio">Portfolio</a>
                 <a href="/admin/services">Services</a>

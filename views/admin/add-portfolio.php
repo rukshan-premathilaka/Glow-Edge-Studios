@@ -42,36 +42,31 @@ $user = new \controller\User();
     </div>
 
     <div class="container">
-      <form class="card form">
+      <form id="addPortfolioForm" class="card form" action="/admin/portfolio/add" method="post">
         <div class="row">
           <div>
             <label>Title</label>
-            <input type="text" placeholder="e.g., Wedding Shoot – Ella"/>
-          </div>
-          <div>
-            <label>Category</label>
-            <select>
-              <option>Photography</option><option>Graphic Design</option><option>Others</option>
-            </select>
+            <input type="text" name="title" placeholder="e.g., Wedding Shoot – Ella"/>
           </div>
         </div>
         <div>
           <label>Description</label>
-          <textarea placeholder="Short description..."></textarea>
+          <textarea name="description" placeholder="Short description..."></textarea>
         </div>
         <div>
           <label>Images</label>
-          <input type="file" multiple/>
+          <input name="image" type="file" />
         </div>
         <div class="toolbar">
           <a class="btn ghost" href="portfolio.php">Cancel</a>
-          <button class="btn primary" type="button" data-action="save">Save</button>
+          <input class="btn primary" type="submit" data-action="save">
         </div>
+          <?php echo $csrf->getInputHtml() ?>
       </form>
     </div>
   </main>
   <script src="/public/js/admin/script.js"></script>
   <script type="module" src="/public/js/user/logout.js"></script>
-  <script type="module" src="/public/js/admin/portfolio/add-edit-portfolio.js"></script>
+  <script type="module" src="/public/js/admin/portfolio/add-portfolio.js"></script>
 </body>
 </html>

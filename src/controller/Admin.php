@@ -2,6 +2,7 @@
 
 namespace controller;
 
+use core\DBHandle;
 use Respect\Validation\Validator as v;
 
 class Admin extends Helper
@@ -24,6 +25,9 @@ class Admin extends Helper
         }
         if (!v::stringType()->notEmpty()->validate($description)) {
             return $this->jsonResponse("error", "Description is required!", 422);
+        }
+        if (empty($image) || $image['error'] !== UPLOAD_ERR_OK) {
+            return $this->jsonResponse("error", "A valid image is required!", 422);
         }
 
         // Upload image
@@ -50,6 +54,21 @@ class Admin extends Helper
         if (!v::stringType()->notEmpty()->validate($description)) {
             return $this->jsonResponse("error", "Description is required!", 422);
         }
+        if ($id <= 0) {
+            return $this->jsonResponse("error", "Portfolio ID is missing or invalid!", 400);
+        }
+
+
+        if (empty($image) || $image['error'] !== UPLOAD_ERR_OK) {
+            $data = DBHandle::query("SELECT * FROM portfolio WHERE portfolio_id = :id;",
+                [
+                    'id' => $id
+                ]
+            );
+
+
+            return (new Portfolio())->update($id, $title, $description, $data[0]['image']);
+        }
 
         // Upload image
         $ImageName = $this->uploadImage($image);
@@ -59,13 +78,21 @@ class Admin extends Helper
         }
 
         return (new Portfolio())->update($id, $title, $description,  $ImageName['name']);
+
     }
 
     public function deletePortfolioItem(): string
     {
-        $id = $this->PostInput('portfolio_id');
-        return (new Portfolio())->delete((int) $id);
+        $id = (int) $this->PostInput('portfolio_id');
+
+        // Validate ID
+        if ($id <= 0) {
+            return $this->jsonResponse("error", "Invalid portfolio ID!", 400);
+        }
+
+        return (new Portfolio())->delete($id);
     }
+
 
 
     public function addService(): string
@@ -87,7 +114,9 @@ class Admin extends Helper
         if (!v::stringType()->notEmpty()->validate($price)) {
             return $this->jsonResponse("error", "Price is required!", 422);
         }
-
+        if (empty($image) || $image['error'] !== UPLOAD_ERR_OK) {
+            return $this->jsonResponse("error", "A valid image is required!", 422);
+        }
         // Upload image
         $ImageName = $this->uploadImage($image);
 

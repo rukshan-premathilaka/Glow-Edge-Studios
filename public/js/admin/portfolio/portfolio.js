@@ -4,10 +4,8 @@ import { Massage } from "../../massage/massage.js";
 const portfolioContainer = document.querySelector('.grid.cols-3');
 const filterButtons = document.querySelectorAll('.toolbar .btn.ghost');
 
-/**
- * Renders portfolio items into the container.
- * @param {Array} items - Array of portfolio objects.
- */
+
+/*
 function renderPortfolio(items) {
     portfolioContainer.innerHTML = ''; // Clear existing content
 
@@ -31,17 +29,14 @@ function renderPortfolio(items) {
     });
 }
 
-/**
- * Fetches portfolio items from the server.
- * @param {string} category - The category to filter by (e.g., 'all', 'photography').
- */
+
 function fetchPortfolioItems(category = 'all') {
     const action = '/admin/service/get-all'; // Re-using service endpoint name for now, should be a dedicated portfolio endpoint
     const method = 'POST';
 
     const data = new FormData();
     data.append(csrf.name, csrf.value);
-    data.append('category', category); // Send category filter
+    data.append('category', category);
 
     fetch(action, {
         method: method,
@@ -67,10 +62,9 @@ function fetchPortfolioItems(category = 'all') {
             Massage({ status: 'error', message: 'An error occurred while fetching portfolio items.' });
         });
 }
+*/
 
-// --- Event Listeners ---
 
-// 1. Filter Buttons
 filterButtons.forEach(button => {
     button.addEventListener('click', function() {
         // Remove 'active' state from all buttons
@@ -79,7 +73,7 @@ filterButtons.forEach(button => {
         this.classList.add('active');
 
         const filterText = this.textContent.trim().toLowerCase();
-        fetchPortfolioItems(filterText === 'all' ? 'all' : filterText);
+
     });
 });
 
@@ -103,7 +97,7 @@ portfolioContainer.addEventListener('click', function(e) {
         const action = '/admin/portfolio/delete';
         const data = new FormData();
         data.append(csrf.name, csrf.value);
-        data.append('id', itemId); // Assuming backend expects 'id'
+        data.append('portfolio_id', itemId); // Assuming backend expects 'id'
 
         fetch(action, {
             method: 'POST',
@@ -136,5 +130,4 @@ document.addEventListener('DOMContentLoaded', () => {
     if (allButton) {
         allButton.classList.add('active');
     }
-    fetchPortfolioItems('all');
 });
